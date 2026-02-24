@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FM Synth Trainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="min-h-screen text-slate-200 font-sans text-sm">
+
+<!-- ── Header ────────────────────────────────────────────────────────── -->
+<header class="border-b border-slate-700/60 px-6 py-3 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+      <i class="fas fa-wave-square text-white text-sm"></i>
+    </div>
+    <div>
+      <h1 class="text-lg font-bold text-slate-100 leading-none">FM Synth Trainer</h1>
+      <p class="text-xs text-slate-500 leading-none mt-0.5">2-Operator Frequency Modulation Explorer</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <button id="panic-btn" title="All Notes Off" class="text-xs px-3 py-1.5 border border-slate-600 rounded-md text-slate-400 hover:border-red-500 hover:text-red-400 transition-colors">
+      <i class="fas fa-stop mr-1"></i>Panic
+    </button>
+    <span class="text-xs text-slate-600">Z/X = octave &nbsp;·&nbsp; A-J / K-L = keys</span>
+  </div>
+</header>
+
+<!-- ── Main 3-column layout ───────────────────────────────────────────── -->
+<main class="grid grid-cols-[300px_1fr_260px] gap-4 p-4 min-h-0">
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ LEFT: Controls ━━ -->
+  <aside class="flex flex-col gap-3 overflow-y-auto" style="max-height: calc(100vh - 130px);">
+
+    <!-- Carrier -->
+    <div class="synth-panel p-4">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-400 flex-shrink-0"></span>
+        <span class="font-semibold text-blue-300">Carrier</span>
+        <span class="section-label ml-auto">oscillator</span>
+      </div>
+
+      <div class="flex items-center justify-between mb-3">
+        <label class="text-slate-400 text-xs">Waveform</label>
+        <select id="carrier-waveform" class="text-blue-300">
+          <option value="sine">Sine</option>
+          <option value="triangle">Triangle</option>
+          <option value="square">Square</option>
+          <option value="sawtooth">Sawtooth</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <label class="text-slate-400">Volume</label>
+          <span id="carrier-volume-value" class="text-blue-300 font-mono">0.60</span>
+        </div>
+        <input type="range" id="carrier-volume" class="range-carrier" min="0" max="1" step="0.01" value="0.6">
+      </div>
+    </div>
+
+    <!-- Modulator 1 -->
+    <div class="synth-panel p-4">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-green-400 flex-shrink-0"></span>
+        <span class="font-semibold text-green-300">Modulator 1</span>
+        <span class="section-label ml-auto">always on</span>
+      </div>
+
+      <div class="flex items-center justify-between mb-3">
+        <label class="text-slate-400 text-xs">Waveform</label>
+        <select id="mod1-waveform" class="text-green-300">
+          <option value="sine">Sine</option>
+          <option value="triangle">Triangle</option>
+          <option value="square">Square</option>
+          <option value="sawtooth">Sawtooth</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between mb-3">
+        <label class="text-slate-400 text-xs">Mode</label>
+        <div class="toggle-wrapper">
+          <span class="toggle-label">Ratio</span>
+          <label class="toggle"><input type="checkbox" id="mod1-mode"></label>
+          <span class="toggle-label">Fixed</span>
+        </div>
+      </div>
+
+      <div id="mod1-ratio-row">
+        <div class="flex justify-between text-xs mb-1">
+          <label class="text-slate-400">C:M Ratio</label>
+          <span id="mod1-ratio-value" class="text-green-300 font-mono">1:1.00</span>
+        </div>
+        <input type="range" id="mod1-ratio" class="range-mod1" min="0.25" max="8" step="0.25" value="1">
+      </div>
+
+      <div id="mod1-fixed-row" class="hidden">
+        <div class="flex justify-between text-xs mb-1">
+          <label class="text-slate-400">Fixed Freq</label>
+          <span id="mod1-fixed-freq-value" class="text-green-300 font-mono">440Hz</span>
+        </div>
+        <input type="range" id="mod1-fixed-freq" class="range-mod1" min="1" max="3000" step="1" value="440">
+      </div>
+
+      <div class="mt-3">
+        <div class="flex justify-between text-xs mb-1">
+          <label class="text-slate-400">Mod Index (β)</label>
+          <span id="mod1-index-value" class="text-green-300 font-mono">100</span>
+        </div>
+        <input type="range" id="mod1-index" class="range-mod1" min="0" max="1000" step="1" value="100">
+      </div>
+    </div>
+
+    <!-- Modulator 2 toggle -->
+    <div class="synth-panel p-4">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-orange-400 flex-shrink-0"></span>
+          <span class="font-semibold text-orange-300">Modulator 2</span>
+        </div>
+        <label class="toggle-wrapper cursor-pointer">
+          <span class="toggle-label">Enable</span>
+          <label class="toggle"><input type="checkbox" id="mod2-enabled"></label>
+        </label>
+      </div>
+
+      <div id="mod2-section" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-slate-400 text-xs">Waveform</label>
+          <select id="mod2-waveform" class="text-orange-300">
+            <option value="sine">Sine</option>
+            <option value="triangle">Triangle</option>
+            <option value="square">Square</option>
+            <option value="sawtooth">Sawtooth</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <label class="text-slate-400 text-xs">Mode</label>
+          <div class="toggle-wrapper">
+            <span class="toggle-label">Ratio</span>
+            <label class="toggle"><input type="checkbox" id="mod2-mode"></label>
+            <span class="toggle-label">Fixed</span>
+          </div>
+        </div>
+
+        <div id="mod2-ratio-row">
+          <div class="flex justify-between text-xs mb-1">
+            <label class="text-slate-400">C:M Ratio</label>
+            <span id="mod2-ratio-value" class="text-orange-300 font-mono">1:2.00</span>
+          </div>
+          <input type="range" id="mod2-ratio" class="range-mod2" min="0.25" max="8" step="0.25" value="2">
+        </div>
+
+        <div id="mod2-fixed-row" class="hidden">
+          <div class="flex justify-between text-xs mb-1">
+            <label class="text-slate-400">Fixed Freq</label>
+            <span id="mod2-fixed-freq-value" class="text-orange-300 font-mono">880Hz</span>
+          </div>
+          <input type="range" id="mod2-fixed-freq" class="range-mod2" min="1" max="3000" step="1" value="880">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label class="text-slate-400">Mod Index (β)</label>
+            <span id="mod2-index-value" class="text-orange-300 font-mono">50</span>
+          </div>
+          <input type="range" id="mod2-index" class="range-mod2" min="0" max="1000" step="1" value="50">
+        </div>
+      </div>
+    </div>
+
+    <!-- Routing (shown when Mod 2 enabled) -->
+    <div id="routing-section" class="synth-panel p-4 hidden">
+      <p class="section-label mb-3">FM Routing</p>
+      <div class="flex flex-col gap-2">
+
+        <!-- Independent / Parallel -->
+        <label class="algo-card">
+          <input type="radio" name="routing" value="parallel" checked>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-200">Independent</span>
+            <span class="text-slate-600 text-xs">parallel</span>
+          </div>
+          <!-- Signal flow: M1 and M2 both feed into Carrier -->
+          <svg viewBox="0 0 150 40" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:100%;" aria-hidden="true">
+            <rect x="2" y="2" width="26" height="16" rx="3" fill="rgba(74,222,128,0.15)" stroke="rgba(74,222,128,0.6)" stroke-width="1"/>
+            <text x="15" y="13" font-size="7" fill="#4ade80" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700">M1</text>
+            <rect x="2" y="22" width="26" height="16" rx="3" fill="rgba(251,146,60,0.15)" stroke="rgba(251,146,60,0.6)" stroke-width="1"/>
+            <text x="15" y="33" font-size="7" fill="#fb923c" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700">M2</text>
+            <line x1="28" y1="10" x2="50" y2="10" stroke="#475569" stroke-width="1"/>
+            <line x1="28" y1="30" x2="50" y2="30" stroke="#475569" stroke-width="1"/>
+            <line x1="50" y1="10" x2="50" y2="30" stroke="#475569" stroke-width="1"/>
+            <line x1="50" y1="20" x2="62" y2="20" stroke="#475569" stroke-width="1"/>
+            <polygon points="62,17 68,20 62,23" fill="#475569"/>
+            <rect x="68" y="12" width="26" height="16" rx="3" fill="rgba(96,165,250,0.15)" stroke="rgba(96,165,250,0.6)" stroke-width="1"/>
+            <text x="81" y="23" font-size="7" fill="#60a5fa" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700">C</text>
+            <line x1="94" y1="20" x2="106" y2="20" stroke="#475569" stroke-width="1"/>
+            <polygon points="106,17 112,20 106,23" fill="#475569"/>
+            <text x="116" y="24" font-size="7" fill="#64748b" font-family="'Courier New',monospace">Out</text>
+          </svg>
+          <p class="text-xs text-slate-500 leading-snug">Both modulators colour the carrier independently — brighter, wider sound</p>
+        </label>
+
+        <!-- Cascaded / Series -->
+        <label class="algo-card">
+          <input type="radio" name="routing" value="series">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-200">Cascaded</span>
+            <span class="text-slate-600 text-xs">series</span>
+          </div>
+          <!-- Signal flow: M2 → M1 → Carrier -->
+          <svg viewBox="0 0 155 24" xmlns="http://www.w3.org/2000/svg" style="height:24px;width:100%;" aria-hidden="true">
+            <rect x="1" y="4" width="26" height="16" rx="3" fill="rgba(251,146,60,0.15)" stroke="rgba(251,146,60,0.6)" stroke-width="1"/>
+            <text x="14" y="15" font-size="7" fill="#fb923c" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700">M2</text>
+            <line x1="27" y1="12" x2="38" y2="12" stroke="#475569" stroke-width="1"/>
+            <polygon points="38,9 44,12 38,15" fill="#475569"/>
+            <rect x="44" y="4" width="26" height="16" rx="3" fill="rgba(74,222,128,0.15)" stroke="rgba(74,222,128,0.6)" stroke-width="1"/>
+            <text x="57" y="15" font-size="7" fill="#4ade80" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700">M1</text>
+            <line x1="70" y1="12" x2="81" y2="12" stroke="#475569" stroke-width="1"/>
+            <polygon points="81,9 87,12 81,15" fill="#475569"/>
+            <rect x="87" y="4" width="26" height="16" rx="3" fill="rgba(96,165,250,0.15)" stroke="rgba(96,165,250,0.6)" stroke-width="1"/>
+            <text x="100" y="15" font-size="7" fill="#60a5fa" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700">C</text>
+            <line x1="113" y1="12" x2="124" y2="12" stroke="#475569" stroke-width="1"/>
+            <polygon points="124,9 130,12 124,15" fill="#475569"/>
+            <text x="134" y="16" font-size="7" fill="#64748b" font-family="'Courier New',monospace">Out</text>
+          </svg>
+          <p class="text-xs text-slate-500 leading-snug">M2 warps M1, which then warps the carrier — FM-of-FM creates denser, evolving tones</p>
+        </label>
+
+      </div>
+    </div>
+
+    <!-- Envelope -->
+    <div class="synth-panel p-4">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-purple-400 flex-shrink-0"></span>
+        <span class="font-semibold text-purple-300">Envelope</span>
+        <span class="section-label ml-auto">ADSR</span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-1.5 mb-3 items-center">
+        <button class="env-tab env-tab--carrier" data-env="carrier">Carrier</button>
+        <button class="env-tab" data-env="mod1">Mod 1</button>
+        <button id="env-link-btn" class="env-link-btn env-tab--dim" title="Link Mod 2 envelope to Mod 1">
+          <i class="fas fa-link-slash"></i>
+        </button>
+        <button class="env-tab" id="env-tab-mod2" data-env="mod2">Mod 2</button>
+      </div>
+
+      <!-- ADSR canvas (shared, redrawn on tab switch) -->
+      <canvas id="canvas-adsr" class="w-full mb-3" style="height:60px;"></canvas>
+
+      <!-- Carrier ADSR sliders -->
+      <div id="env-panel-carrier" class="env-panel grid grid-cols-4 gap-3 text-center">
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Attack</div>
+          <input type="range" id="attack" class="range-env" min="0.005" max="3" step="0.005" value="0.05" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="attack-value" class="text-xs text-purple-300 font-mono mt-1">0.05s</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Decay</div>
+          <input type="range" id="decay" class="range-env" min="0.005" max="3" step="0.005" value="0.2" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="decay-value" class="text-xs text-purple-300 font-mono mt-1">0.20s</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Sustain</div>
+          <input type="range" id="sustain" class="range-env" min="0" max="1" step="0.01" value="0.7" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="sustain-value" class="text-xs text-purple-300 font-mono mt-1">0.70</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Release</div>
+          <input type="range" id="release" class="range-env" min="0.01" max="6" step="0.01" value="0.5" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="release-value" class="text-xs text-purple-300 font-mono mt-1">0.50s</div>
+        </div>
+      </div>
+
+      <!-- Mod 1 ADSR sliders -->
+      <div id="env-panel-mod1" class="env-panel hidden grid grid-cols-4 gap-3 text-center">
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Attack</div>
+          <input type="range" id="mod1-attack" class="range-mod1" min="0.005" max="3" step="0.005" value="0.01" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="mod1-attack-value" class="text-xs text-green-300 font-mono mt-1">0.01s</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Decay</div>
+          <input type="range" id="mod1-decay" class="range-mod1" min="0.005" max="3" step="0.005" value="0.3" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="mod1-decay-value" class="text-xs text-green-300 font-mono mt-1">0.30s</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Sustain</div>
+          <input type="range" id="mod1-sustain" class="range-mod1" min="0" max="1" step="0.01" value="0.7" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="mod1-sustain-value" class="text-xs text-green-300 font-mono mt-1">0.70</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Release</div>
+          <input type="range" id="mod1-release" class="range-mod1" min="0.01" max="6" step="0.01" value="0.5" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="mod1-release-value" class="text-xs text-green-300 font-mono mt-1">0.50s</div>
+        </div>
+      </div>
+
+      <!-- Mod 2 ADSR sliders -->
+      <div id="env-panel-mod2" class="env-panel hidden">
+        <p id="env-link-notice" class="hidden text-xs text-green-400 mb-2 text-center opacity-80">
+          <i class="fas fa-link mr-1"></i>Mirroring Mod 1 envelope
+        </p>
+      <div class="grid grid-cols-4 gap-3 text-center">
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Attack</div>
+          <input type="range" id="mod2-attack" class="range-mod2" min="0.005" max="3" step="0.005" value="0.01" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="mod2-attack-value" class="text-xs text-orange-300 font-mono mt-1">0.01s</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Decay</div>
+          <input type="range" id="mod2-decay" class="range-mod2" min="0.005" max="3" step="0.005" value="0.3" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="mod2-decay-value" class="text-xs text-orange-300 font-mono mt-1">0.30s</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Sustain</div>
+          <input type="range" id="mod2-sustain" class="range-mod2" min="0" max="1" step="0.01" value="0.7" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="mod2-sustain-value" class="text-xs text-orange-300 font-mono mt-1">0.70</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1">Release</div>
+          <input type="range" id="mod2-release" class="range-mod2" min="0.01" max="6" step="0.01" value="0.5" style="writing-mode:vertical-lr; direction:rtl; width:auto; height:70px;">
+          <div id="mod2-release-value" class="text-xs text-orange-300 font-mono mt-1">0.50s</div>
+        </div>
+      </div>
+      </div><!-- /env-panel-mod2 -->
+
+    </div>
+
+  </aside>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ MIDDLE: Visualizations ━━ -->
+  <section class="flex flex-col gap-3 min-w-0">
+
+    <!-- Explanation -->
+    <div class="synth-panel px-4 py-3">
+      <div class="flex items-start gap-2">
+        <i class="fas fa-circle-info text-indigo-400 mt-0.5 text-xs flex-shrink-0"></i>
+        <p id="explanation-text" class="text-xs text-slate-300 leading-relaxed">
+          Adjust the controls to shape your FM sound. The waveform displays update live.
+        </p>
+      </div>
+    </div>
+
+    <!-- Wave previews row -->
+    <div class="grid grid-cols-3 gap-3">
+      <div class="synth-panel p-3">
+        <p class="text-xs text-blue-400 font-medium mb-2">Carrier</p>
+        <canvas id="canvas-carrier" style="height:64px;"></canvas>
+      </div>
+      <div class="synth-panel p-3">
+        <p class="text-xs text-green-400 font-medium mb-2">Modulator 1</p>
+        <canvas id="canvas-mod1" style="height:64px;"></canvas>
+      </div>
+      <div class="synth-panel p-3">
+        <p class="text-xs text-orange-400 font-medium mb-2">Modulator 2</p>
+        <canvas id="canvas-mod2" style="height:64px;"></canvas>
+      </div>
+    </div>
+
+    <!-- FM Result -->
+    <div class="synth-panel p-3 flex-shrink-0">
+      <p class="text-xs text-purple-400 font-medium mb-2">FM Result (Carrier + Modulation)</p>
+      <canvas id="canvas-result" style="height:80px;"></canvas>
+    </div>
+
+    <!-- Live Oscilloscope -->
+    <div class="synth-panel p-3 flex-1">
+      <p class="text-xs text-cyan-400 font-medium mb-2">
+        <i class="fas fa-waveform mr-1 opacity-60"></i>Live Oscilloscope
+      </p>
+      <canvas id="canvas-scope" style="height:100px;"></canvas>
+    </div>
+
+    <!-- Spectrum Analyzer -->
+    <div class="synth-panel p-3">
+      <p class="text-xs text-pink-400 font-medium mb-2">Frequency Spectrum</p>
+      <canvas id="canvas-spectrum" style="height:72px;"></canvas>
+    </div>
+
+  </section>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ RIGHT: Presets + Learning ━━ -->
+  <aside class="flex flex-col gap-3 overflow-y-auto" style="max-height: calc(100vh - 130px);">
+
+    <!-- Built-in presets -->
+    <div class="synth-panel p-4">
+      <p class="section-label mb-3">Built-in Presets</p>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button class="preset-btn" data-preset="bell">Bell</button>
+        <button class="preset-btn" data-preset="brass">Brass</button>
+        <button class="preset-btn" data-preset="ePiano">E. Piano</button>
+        <button class="preset-btn" data-preset="bass">Bass</button>
+        <button class="preset-btn" data-preset="wobble">Wobble</button>
+        <button class="preset-btn" data-preset="percussive">Percussive</button>
+        <button class="preset-btn" data-preset="strings">Strings</button>
+        <button class="preset-btn" data-preset="organ">Organ</button>
+      </div>
+    </div>
+
+    <!-- User presets -->
+    <div class="synth-panel p-4">
+      <p class="section-label mb-3">Your Presets</p>
+      <div id="preset-list" class="mb-3"></div>
+      <div class="flex gap-1.5">
+        <input type="text" id="preset-name-input" placeholder="Preset name…"
+          class="flex-1 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-indigo-500">
+        <button id="save-preset-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1 rounded transition-colors">
+          Save
+        </button>
+      </div>
+    </div>
+
+    <!-- Learning modules -->
+    <div class="synth-panel p-4">
+      <p class="section-label mb-3">Learning Modules</p>
+      <div class="space-y-1.5">
+        <button class="module-btn w-full text-left px-3 py-2 border border-slate-700 hover:border-indigo-500 rounded-lg text-xs text-slate-300 hover:text-slate-100 transition-colors flex justify-between items-center" data-module="0">
+          <span>1. FM Synthesis Basics</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+        </button>
+        <button class="module-btn w-full text-left px-3 py-2 border border-slate-700 hover:border-indigo-500 rounded-lg text-xs text-slate-300 hover:text-slate-100 transition-colors flex justify-between items-center" data-module="1">
+          <span>2. C:M Ratios</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+        </button>
+        <button class="module-btn w-full text-left px-3 py-2 border border-slate-700 hover:border-indigo-500 rounded-lg text-xs text-slate-300 hover:text-slate-100 transition-colors flex justify-between items-center" data-module="2">
+          <span>3. Modulation Index</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+        </button>
+        <button class="module-btn w-full text-left px-3 py-2 border border-slate-700 hover:border-indigo-500 rounded-lg text-xs text-slate-300 hover:text-slate-100 transition-colors flex justify-between items-center" data-module="3">
+          <span>4. ADSR Envelope</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+        </button>
+        <button class="module-btn w-full text-left px-3 py-2 border border-slate-700 hover:border-indigo-500 rounded-lg text-xs text-slate-300 hover:text-slate-100 transition-colors flex justify-between items-center" data-module="4">
+          <span>5. 2-Operator & Routing</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="synth-panel p-4 bg-indigo-950/40 border-indigo-800/50">
+      <p class="text-xs font-semibold text-indigo-300 mb-2"><i class="fas fa-lightbulb mr-1"></i>Quick Tips</p>
+      <ul class="text-xs text-slate-400 space-y-1.5 list-none">
+        <li>· Integer ratios (1:1, 1:2) → harmonic / musical</li>
+        <li>· Non-integer (1:1.4) → inharmonic / metallic</li>
+        <li>· Higher index = more sidebands = brighter sound</li>
+        <li>· Series routing creates denser spectra than parallel</li>
+        <li>· Z/X keys change octave; A–J and K–L play notes</li>
+      </ul>
+    </div>
+
+  </aside>
+</main>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Keyboard section ━━ -->
+<section class="px-4 pb-4">
+  <div class="synth-panel p-3">
+    <div class="flex items-center justify-between mb-2 px-1">
+      <div class="flex items-center gap-3">
+        <i class="fas fa-piano-keys text-slate-500 text-xs"></i>
+        <span class="text-xs text-slate-500">Octave</span>
+        <span id="octave-display" class="text-sm font-bold text-slate-200">4</span>
+        <span class="text-xs text-slate-600">(Z/X to change)</span>
+      </div>
+      <span class="text-xs text-slate-600">Click keys or use keyboard: A-J (octave 1)  ·  K-L (octave 2)</span>
+    </div>
+    <div id="keyboard-container"></div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Learning Modal ━━ -->
+<div id="learning-modal">
+  <div class="modal-box p-6">
+    <div class="flex items-start justify-between mb-4">
+      <h2 id="modal-title" class="text-base font-semibold text-slate-100"></h2>
+      <button id="close-modal-btn" class="text-slate-500 hover:text-slate-200 transition-colors ml-4 flex-shrink-0">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <div id="modal-content" class="text-slate-300 text-sm leading-relaxed"></div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Chat Window ━━ -->
+<div id="chat-window">
+  <div id="chat-header">
+    <div class="flex items-center gap-2">
+      <i class="fas fa-robot text-indigo-200 text-sm"></i>
+      <span class="text-sm font-semibold text-white">FM Assistant</span>
+    </div>
+    <button id="chat-toggle-btn" class="text-indigo-200 hover:text-white transition-colors">
+      <i class="fas fa-chevron-down"></i>
+    </button>
+  </div>
+
+  <div id="chat-body">
+    <div id="chat-messages"></div>
+
+    <div id="chat-input-row">
+      <div class="suggested-prompts">
+        <button class="suggested-prompt" data-prompt="What does the modulation index do?">Mod index?</button>
+        <button class="suggested-prompt" data-prompt="How do I make a bell sound?">Bell sound?</button>
+        <button class="suggested-prompt" data-prompt="Explain series vs parallel routing">Routing?</button>
+        <button class="suggested-prompt" data-prompt="Why does my sound feel too bright?">Too bright?</button>
+      </div>
+      <div class="flex">
+        <input type="text" id="chat-input" placeholder="Ask about FM synthesis…">
+        <button id="chat-send-btn"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast toast--success"></div>
+
+<script>
+  // Return focus to body after interacting with controls so the QWERTY keyboard always works.
+  // Covers: range sliders (on release), checkboxes and radio buttons (on click).
+  const BLUR_TYPES = new Set(['range', 'checkbox', 'radio']);
+  document.addEventListener('mouseup', () => {
+    if (BLUR_TYPES.has(document.activeElement?.type)) document.activeElement.blur();
+  });
+  document.addEventListener('touchend', () => {
+    if (BLUR_TYPES.has(document.activeElement?.type)) document.activeElement.blur();
+  }, { passive: true });
+  // Selects (waveform dropdowns) should also hand focus back after a choice is made
+  document.addEventListener('change', e => {
+    if (e.target.tagName === 'SELECT') e.target.blur();
+  });
+</script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

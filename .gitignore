@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment — contains real API keys, never commit
+.env
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Playwright test artefacts
+.playwright-mcp/
