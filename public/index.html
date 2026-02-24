@@ -33,17 +33,17 @@
 <main class="grid grid-cols-[300px_1fr_260px] gap-4 p-4 min-h-0">
 
   <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ LEFT: Controls ━━ -->
-  <aside class="flex flex-col gap-3 overflow-y-auto" style="max-height: calc(100vh - 130px);">
+  <aside class="flex flex-col gap-2 overflow-y-auto" style="max-height: calc(100vh - 130px);">
 
     <!-- Carrier -->
-    <div class="synth-panel p-4">
-      <div class="flex items-center gap-2 mb-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-blue-400 flex-shrink-0"></span>
-        <span class="font-semibold text-blue-300">Carrier</span>
+    <div class="synth-panel p-3">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0"></span>
+        <span class="font-semibold text-blue-300 text-xs">Carrier</span>
         <span class="section-label ml-auto">oscillator</span>
       </div>
 
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center justify-between mb-2">
         <label class="text-slate-400 text-xs">Waveform</label>
         <select id="carrier-waveform" class="text-blue-300">
           <option value="sine">Sine</option>
@@ -63,14 +63,14 @@
     </div>
 
     <!-- Modulator 1 -->
-    <div class="synth-panel p-4">
-      <div class="flex items-center gap-2 mb-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-green-400 flex-shrink-0"></span>
-        <span class="font-semibold text-green-300">Modulator 1</span>
+    <div class="synth-panel p-3">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="w-2 h-2 rounded-full bg-green-400 flex-shrink-0"></span>
+        <span class="font-semibold text-green-300 text-xs">Modulator 1</span>
         <span class="section-label ml-auto">always on</span>
       </div>
 
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center justify-between mb-2">
         <label class="text-slate-400 text-xs">Waveform</label>
         <select id="mod1-waveform" class="text-green-300">
           <option value="sine">Sine</option>
@@ -80,7 +80,7 @@
         </select>
       </div>
 
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center justify-between mb-2">
         <label class="text-slate-400 text-xs">Mode</label>
         <div class="toggle-wrapper">
           <span class="toggle-label">Ratio</span>
@@ -105,7 +105,7 @@
         <input type="range" id="mod1-fixed-freq" class="range-mod1" min="1" max="3000" step="1" value="440">
       </div>
 
-      <div class="mt-3">
+      <div class="mt-2">
         <div class="flex justify-between text-xs mb-1">
           <label class="text-slate-400">Mod Index (β)</label>
           <span id="mod1-index-value" class="text-green-300 font-mono">100</span>
@@ -115,11 +115,11 @@
     </div>
 
     <!-- Modulator 2 toggle -->
-    <div class="synth-panel p-4">
-      <div class="flex items-center justify-between mb-3">
+    <div class="synth-panel p-3">
+      <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-orange-400 flex-shrink-0"></span>
-          <span class="font-semibold text-orange-300">Modulator 2</span>
+          <span class="w-2 h-2 rounded-full bg-orange-400 flex-shrink-0"></span>
+          <span class="font-semibold text-orange-300 text-xs">Modulator 2</span>
         </div>
         <label class="toggle-wrapper cursor-pointer">
           <span class="toggle-label">Enable</span>
@@ -127,7 +127,7 @@
         </label>
       </div>
 
-      <div id="mod2-section" class="hidden space-y-3">
+      <div id="mod2-section" class="hidden space-y-2">
         <div class="flex items-center justify-between">
           <label class="text-slate-400 text-xs">Waveform</label>
           <select id="mod2-waveform" class="text-orange-300">
@@ -174,8 +174,8 @@
     </div>
 
     <!-- Routing (shown when Mod 2 enabled) -->
-    <div id="routing-section" class="synth-panel p-4 hidden">
-      <p class="section-label mb-3">FM Routing</p>
+    <div id="routing-section" class="synth-panel p-3 hidden">
+      <p class="section-label mb-2">FM Routing</p>
       <div class="flex flex-col gap-2">
 
         <!-- Independent / Parallel -->
